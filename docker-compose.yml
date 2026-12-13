@@ -68,6 +68,8 @@ services:
       ANILIST: ${ANILIST:-true}
       DELETE_ARCHIVE: ${DELETE_ARCHIVE:-false}
       KEEP_TORRENT: ${KEEP_TORRENT:-true}
+      ARIAFLOW_SMART_UNZIP: ${ARIAFLOW_SMART_UNZIP:-false}
+      ARIAFLOW_HATCHZIP_BIN: ${ARIAFLOW_HATCHZIP_BIN:-hatchzip}
       YTDLP_PATH: ${YTDLP_PATH:-yt-dlp}
       YTDLP_QUALITY: ${YTDLP_QUALITY:-bestvideo[height<=1080]+bestaudio/best[height<=1080]/best}
       YTDLP_EMBED: ${YTDLP_EMBED:-true}

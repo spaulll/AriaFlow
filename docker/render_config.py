@@ -72,6 +72,8 @@ cfg = {
         "ytdlpCookies": s("YTDLP_COOKIES"),
         "ytdlpProxy": s("YTDLP_PROXY"),
         "ytdlpEmbed": b("YTDLP_EMBED", True),
+        "smartUnzip": b("ARIAFLOW_SMART_UNZIP"),
+        "hatchzipBin": s("ARIAFLOW_HATCHZIP_BIN", "hatchzip"),
         "refreshJellyfin": b("REFRESH_JELLYFIN"),
         "jellyfinUrl": s("JELLYFIN_URL"),
         "jellyfinApiKey": s("JELLYFIN_API_KEY"),

@@ -22,6 +22,8 @@
     "enabled": true,
     "anilist": true,
     "deleteArchive": false,
+    "smartUnzip": false,
+    "hatchzipBin": "hatchzip",
     "movies": "/media/movies",
     "series": "/media/series",
     "anime": "/media/anime",

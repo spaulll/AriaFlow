@@ -43,6 +43,21 @@ RUN if grep -q '^Components:' /etc/apt/sources.list.d/debian.sources 2>/dev/null
       -o /usr/local/bin/yt-dlp \
     && chmod +x /usr/local/bin/yt-dlp
 
+# HatchZip — the opt-in, space-efficient ZIP extraction backend (SMART_UNZIP).
+# Pinned to v0.1.14; the SHA-256 is verified before anything is installed.
+ARG HATCHZIP_VERSION=v0.1.14
+ARG HATCHZIP_SHA256_AMD64=20475dc318a501c9e0d7f93a182fd9c4197ab869033382458cb41e105c0713a6
+ARG HATCHZIP_SHA256_ARM64=b79b9bcc96669cbfa0e36c625549e391141e90da6770bd907ec6fc099ecbf7a6
+RUN set -eu; \
+    ARCH="x86_64"; SHA="$HATCHZIP_SHA256_AMD64"; \
+    if [ "$TARGETARCH" = "arm64" ]; then ARCH="aarch64"; SHA="$HATCHZIP_SHA256_ARM64"; fi; \
+    HZ_ASSET="hatchzip-${ARCH}-linux.tar.gz"; \
+    curl -fSL "https://github.com/xevrion/hatchzip/releases/download/${HATCHZIP_VERSION}/${HZ_ASSET}" -o /tmp/hatchzip.tar.gz; \
+    echo "${SHA}  /tmp/hatchzip.tar.gz" | sha256sum -c -; \
+    tar -xzf /tmp/hatchzip.tar.gz -C /tmp; \
+    install -m0755 "/tmp/hatchzip-${ARCH}-linux/hatchzip" /usr/local/bin/hatchzip; \
+    rm -rf /tmp/hatchzip*
+
 COPY --from=build /out/ariaflow /app/ariaflow
 COPY docker/entrypoint.sh docker/render_config.py /app/
 RUN chmod +x /app/entrypoint.sh
