@@ -513,6 +513,8 @@ Login to authorized account YourBot
 | `organize.enabled` | enable post-download organizing |
 | `organize.anilist` | AniList anime confirmation (default on) |
 | `organize.deleteArchive` | delete archives after successful extraction |
+| `organize.smartUnzip` | extract ZIP archives with HatchZip (in-place, space-efficient) instead of the built-in extractor (default `false`) |
+| `organize.hatchzipBin` | HatchZip executable path/name, used when `smartUnzip` is on (default `hatchzip`) |
 | `organize.movies` … `organize.others` | media library roots |
 | `organize.torrents` | `.torrent` storage (default `<downloadFolder>/torrents`) |
 | `organize.keepTorrent` | keep `.torrent` after its content is organized (default `true`) |
@@ -531,6 +533,27 @@ Login to authorized account YourBot
 | `organize.plexToken` | Plex token (`X-Plex-Token`) |
 | `log.logPath` / `log.errPath` | log files (empty = stdout only) |
 | `log.level` | `debug` \| `info` \| `warn` \| `error` |
+
+### Space-efficient ZIP extraction (optional)
+
+By default archive extraction uses the built-in Go/libarchive backends and
+keeps the original archive until organize decides what to do with it. Setting
+`organize.smartUnzip` (`ARIAFLOW_SMART_UNZIP` in Docker) to `true` routes
+**ZIP archives only** through [HatchZip](https://github.com/xevrion/hatchzip),
+which unpacks **in place** — shrinking and consuming the source archive as it
+extracts — so peak disk usage is close to the size of the output rather than
+output **plus** archive.
+
+Notes:
+- Only `.zip` archives are affected; every other format always uses the existing
+  backends.
+- Because HatchZip consumes the archive during extraction, the source ZIP is
+  not retained after a successful smart extraction (regardless of
+  `organize.deleteArchive`). Use the default (`false`) to keep the original
+  archive intact.
+- If the HatchZip binary is missing or fails, extraction is reported as failed —
+  it never silently falls back to the built-in extractor.
+- Override the binary with `organize.hatchzipBin` (`ARIAFLOW_HATCHZIP_BIN`).
 
 ---
 

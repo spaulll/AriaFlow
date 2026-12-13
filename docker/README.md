@@ -68,6 +68,7 @@ config/reference is documented in the project's `README.md`; the env mapping is:
 | `DOWNLOAD_FOLDER` | `downloadFolder` |
 | `LIBRARY_ROOT` | base for all `organize.*` paths |
 | `ORGANIZE_ENABLED` / `ANILIST` / `DELETE_ARCHIVE` / `KEEP_TORRENT` | `organize.*` |
+| `ARIAFLOW_SMART_UNZIP` / `ARIAFLOW_HATCHZIP_BIN` | `organize.smartUnzip` / `organize.hatchzipBin` |
 | `YTDLP_*` | `organize.ytdlp*` |
 | `REFRESH_JELLYFIN` / `JELLYFIN_URL` / `JELLYFIN_API_KEY` | `organize.refreshJellyfin` / `jellyfinUrl` / `jellyfinApiKey` |
 | `REFRESH_PLEX` / `PLEX_URL` / `PLEX_TOKEN` | `organize.refreshPlex` / `plexUrl` / `plexToken` |

@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented in this file.
 
+## v0.11.4 - 2026-12-13
+
+### Added
+- **Optional space-efficient ZIP extraction via HatchZip** (`organize.smartUnzip`,
+  Docker `ARIAFLOW_SMART_UNZIP`, default `false`). When enabled, `.zip` archives
+  are extracted with [HatchZip](https://github.com/xevrion/hatchzip), which
+  unpacks in place — consuming the source archive as it extracts — so the disk
+  usage is close to the output size rather than output plus archive. Only ZIPs
+  are affected; every other format keeps the built-in backends. A missing or
+  failing HatchZip is reported as an extraction failure — it never silently
+  falls back to ordinary extraction. The executable path can be overridden with
+  `organize.hatchzipBin` (Docker `ARIAFLOW_HATCHZIP_BIN`, default `hatchzip`).
+- **Docker:** the bot image now pins HatchZip **v0.1.14** (SHA-256 verified)
+  and exposes the two env vars. Existing deployments are unaffected while smart
+  unzip stays disabled.
+
 ## v0.11.3 - 2026-11-07
 
 ### Changed

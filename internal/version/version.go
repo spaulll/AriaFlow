@@ -16,7 +16,7 @@ import "runtime/debug"
 // versionDefault is the version of this source tree. Bump it on every
 // release so hand-built and Docker binaries report the right version
 // without any ldflags or environment.
-const versionDefault = "v0.11.3"
+const versionDefault = "v0.11.4"
 
 // Version is the version shown to users. Defaults to versionDefault; the
 // release pipeline may override it via -ldflags -X.
