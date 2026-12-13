@@ -36,6 +36,13 @@ type Progress func(i Info)
 type Extractor struct {
 	// Logf logs every decision
 	Logf func(format string, v ...interface{})
+	// SmartUnzip routes .zip archives through the HatchZip backend (in-place,
+	// space-efficient extraction). Non-ZIP formats always use the built-in
+	// backends, and this has no effect while false.
+	SmartUnzip bool
+	// HatchzipBin is the HatchZip executable path/name. Empty means
+	// "hatchzip" (looked up on PATH). Only consulted when SmartUnzip is true.
+	HatchzipBin string
 }
 
 func (e *Extractor) log(format string, v ...interface{}) {
@@ -51,6 +58,11 @@ func IsArchivePath(name string) bool {
 		return true
 	}
 	return false
+}
+
+// IsZipPath reports whether name has a ".zip" extension (case-insensitive).
+func IsZipPath(name string) bool {
+	return strings.EqualFold(filepath.Ext(name), ".zip")
 }
 
 // MultiVolumePrefix returns the base name of a multi-volume rar part, or "".
@@ -102,6 +114,13 @@ func (e *Extractor) Extract(src, destDir string, progress Progress) error {
 
 	switch {
 	case strings.HasSuffix(lower, ".zip"):
+		// When smart unzip is enabled, delegate ZIPs to HatchZip. It extracts
+		// in place (consuming the source archive) to lower peak disk usage.
+		// Any failure is reported as an error — never silently fall back to
+		// the built-in extractor.
+		if e.SmartUnzip {
+			return e.extractHatchzip(src, destDir, progress)
+		}
 		// native first: byte-accurate live progress (7z hides it in redraws)
 		if err := e.extractNativeZip(src, destDir, progress); err == nil {
 			return nil
@@ -324,7 +343,7 @@ func (e *Extractor) extractNativeZip(src, destDir string, progress Progress) err
 			done++
 			if progress != nil {
 				progress(Info{Done: done, Total: total,
-					Percent: bytePercent(bytesDone, bytesTotal),
+					Percent:   bytePercent(bytesDone, bytesTotal),
 					BytesDone: bytesDone, BytesTotal: bytesTotal,
 					Current: filepath.Base(f.Name)})
 			}
@@ -339,7 +358,7 @@ func (e *Extractor) extractNativeZip(src, destDir string, progress Progress) err
 			fileDone += n
 			if progress != nil {
 				progress(Info{Done: done, Total: total,
-					Percent: bytePercent(bytesDone+fileDone, bytesTotal),
+					Percent:   bytePercent(bytesDone+fileDone, bytesTotal),
 					BytesDone: bytesDone + fileDone, BytesTotal: bytesTotal,
 					Current: filepath.Base(f.Name)})
 			}
@@ -350,7 +369,7 @@ func (e *Extractor) extractNativeZip(src, destDir string, progress Progress) err
 		bytesDone += int64(f.UncompressedSize64)
 		if progress != nil {
 			progress(Info{Done: done, Total: total,
-				Percent: bytePercent(bytesDone, bytesTotal),
+				Percent:   bytePercent(bytesDone, bytesTotal),
 				BytesDone: bytesDone, BytesTotal: bytesTotal,
 				Current: filepath.Base(f.Name)})
 		}
@@ -514,7 +533,7 @@ func (e *Extractor) extractTar(src, destDir string, progress Progress) error {
 				src = &progressReader{r: tr, onRead: func(n int64) {
 					fileDone += n
 					progress(Info{Done: done, Total: total,
-						Percent: bytePercent(bytesDone+fileDone, bytesTotal),
+						Percent:   bytePercent(bytesDone+fileDone, bytesTotal),
 						BytesDone: bytesDone + fileDone, BytesTotal: bytesTotal,
 						Current: filepath.Base(hdr.Name)})
 				}}
@@ -529,7 +548,7 @@ func (e *Extractor) extractTar(src, destDir string, progress Progress) error {
 		bytesDone += hdr.Size
 		if progress != nil {
 			progress(Info{Done: done, Total: total,
-				Percent: bytePercent(bytesDone, bytesTotal),
+				Percent:   bytePercent(bytesDone, bytesTotal),
 				BytesDone: bytesDone, BytesTotal: bytesTotal,
 				Current: filepath.Base(hdr.Name)})
 		}

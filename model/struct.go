@@ -85,4 +85,13 @@ type OrganizeConfig struct {
 	RefreshPlex bool   `json:"refreshPlex"`
 	PlexURL     string `json:"plexUrl"`
 	PlexToken   string `json:"plexToken"`
+
+	// SmartUnzip routes ZIP extraction through the HatchZip CLI (in-place,
+	// space-efficient extraction) instead of the built-in extractor. Only
+	// affects .zip archives; other formats always use the built-in backends.
+	// Default false preserves the original behavior exactly.
+	SmartUnzip bool `json:"smartUnzip"`
+	// HatchzipBin is the path/name of the HatchZip executable. Empty means
+	// "hatchzip" (looked up on PATH). Only used when SmartUnzip is true.
+	HatchzipBin string `json:"hatchzipBin"`
 }

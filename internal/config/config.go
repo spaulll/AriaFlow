@@ -65,6 +65,21 @@ func GetOrganizeConfig() model.OrganizeConfig {
 	return info.Library
 }
 
+// GetSmartUnzip reports whether ZIP extraction should use the HatchZip
+// backend (in-place, space-efficient) instead of the built-in extractor.
+func GetSmartUnzip() bool {
+	return info.Library.SmartUnzip
+}
+
+// GetHatchzipBin returns the HatchZip executable path/name, defaulting to
+// "hatchzip" (looked up on PATH) when unset.
+func GetHatchzipBin() string {
+	if info.Library.HatchzipBin == "" {
+		return "hatchzip"
+	}
+	return info.Library.HatchzipBin
+}
+
 func GetAria2Server() string {
 	return info.Input.Aria2.Aria2Server
 }

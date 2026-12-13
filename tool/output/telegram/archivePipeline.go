@@ -46,7 +46,15 @@ func runArchivePipelineDual(bot *tgBotApi.BotAPI, chats []int64, gid string, org
 	}
 
 	cfg := config.GetOrganizeConfig()
-	ext := &extract.Extractor{Logf: func(f string, v ...interface{}) { logger.Info(f, v...) }}
+	ext := &extract.Extractor{
+		Logf:        func(f string, v ...interface{}) { logger.Info(f, v...) },
+		SmartUnzip:  config.GetSmartUnzip(),
+		HatchzipBin: config.GetHatchzipBin(),
+	}
+	// smartZip is true when this extraction runs through HatchZip, which
+	// consumes the source archive in place (used to adjust the disk pre-flight
+	// and the post-extraction cleanup below).
+	smartZip := ext.SmartUnzip && extract.IsZipPath(srcPath)
 	if !extract.IsArchivePath(srcPath) {
 		live.Update("🗂 Organizing...\n\n⚠️ Unsupported archive format\n" + filepath.Base(srcPath))
 		return
@@ -58,8 +66,15 @@ func runArchivePipelineDual(bot *tgBotApi.BotAPI, chats []int64, gid string, org
 	stageDir := filepath.Join(filepath.Dir(srcPath), fmt.Sprintf(".proxbot_extract_%d", time.Now().UnixNano()))
 	defer os.RemoveAll(stageDir)
 
-	// pre-flight: refuse to extract when disk space is clearly insufficient
-	if info, err := os.Stat(srcPath); err == nil && !hasFreeSpace(filepath.Dir(srcPath), info.Size()*2) {
+	// pre-flight: refuse to extract when disk space is clearly insufficient.
+	// With smart unzip (HatchZip) the archive is consumed in place, so the
+	// generous 2x check does not apply; HatchZip plans the space itself and
+	// fails cleanly if the extraction will not fit.
+	spaceMult := int64(2)
+	if smartZip {
+		spaceMult = 1
+	}
+	if info, err := os.Stat(srcPath); err == nil && !hasFreeSpace(filepath.Dir(srcPath), info.Size()*spaceMult) {
 		live.Update("🗂 Organizing...\n\n⚠️ Not enough disk space to extract\n" +
 			"Archive: " + typeTrans.Byte2Readable(float64(info.Size())))
 		return
@@ -181,7 +196,9 @@ func runArchivePipelineDual(bot *tgBotApi.BotAPI, chats []int64, gid string, org
 	// Shows (series/anime) are always deleted after a successful organize:
 	// the content already lives in series/anime, keeping an 8-9GB duplicate
 	// in archives/ only wastes NAS. Other categories respect deleteArchive.
-	if cfg.DeleteArchive || res.Category == organize.CatSeries || res.Category == organize.CatAnime {
+	// When smart unzip ran, HatchZip already consumed the source archive in
+	// place, so only a hollow remnant remains — it is removed, not kept/moved.
+	if cfg.DeleteArchive || res.Category == organize.CatSeries || res.Category == organize.CatAnime || smartZip {
 		if err := os.Remove(srcPath); err != nil {
 			logger.Error("failed to delete archive %s: %v", srcPath, err)
 		}
